@@ -41,6 +41,12 @@ const comfyuiDefaultWorkflows = [
         workflow: ComfyUI_Rembg_ByBiRefNetMatting,
         enabled: false,
     },
+    {
+        name: 'rembg_Qwen_Image_2.1.json',
+        type: 'REMBG',
+        workflow: ComfyUI_Rembg_ByQwenImage21,
+        enabled: false,
+    },
 
     {
         name: 'SDXL.json',
@@ -122,12 +128,54 @@ const comfyuiDefaultWorkflows = [
         workflow: ComfyUI_T2I_Qwen_Image_gguf,
         enabled: false,
     },
+    {
+        name: 'Qwen_Image_2.1.json',
+        type: 'T2I',
+        workflow: ComfyUI_T2I_Qwen_Image_2_1,
+        enabled: false,
+    },
+    {
+        name: 'Qwen_Image_2.1_PE.json',
+        type: 'T2I',
+        workflow: ComfyUI_T2I_Qwen_Image_2_1_PE,
+        enabled: false,
+    },
+    {
+        name: 'Qwen_Image_2.1_gguf.json',
+        type: 'T2I',
+        workflow: ComfyUI_T2I_Qwen_Image_2_1_gguf,
+        enabled: false,
+    },
+    {
+        name: 'Anima.json',
+        type: 'T2I',
+        workflow: ComfyUI_T2I_Anima,
+        enabled: false,
+    },
+    {
+        name: 'Anima_turbo.json',
+        type: 'T2I',
+        workflow: ComfyUI_T2I_Anima_turbo,
+        enabled: false,
+    },
+    {
+        name: 'Krea2_turbo.json',
+        type: 'T2I',
+        workflow: ComfyUI_T2I_Krea2_turbo,
+        enabled: false,
+    },
 
     {
         name: 'SD15_SDXL.json',
         type: 'I2I',
         workflow: ComfyUI_I2I_BySD15SDXL,
         enabled: true,
+    },
+    {
+        name: 'Qwen_Image_2.1_Edit.json',
+        type: 'I2I',
+        workflow: ComfyUI_I2I_Qwen_Image_2_1_Edit,
+        enabled: false,
     },
     {
         name: 'ImageEdit_MultiAngle.json',

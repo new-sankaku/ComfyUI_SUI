@@ -141,3 +141,10 @@ const ComfyUI_Rembg_ByBiRefNetMatting = createRembgWorkflow('BiRefNetRMBG', 'BiR
     background: 'Alpha',
     background_color: '#222222',
 });
+
+// Qwen-Image-2.1の編集機能で背景を消す（公式テンプレートと同じ指示文）。
+// モデル自体が透過付きRGBAを出力するため、背景除去専用モデルを使わない。
+// 画像編集ワークフローを流用し、指示文だけ固定する。
+const ComfyUI_Rembg_ByQwenImage21 = JSON.parse(JSON.stringify(ComfyUI_I2I_Qwen_Image_2_1_Edit));
+ComfyUI_Rembg_ByQwenImage21[6].inputs.prompt = 'Remove the background, and output a PNG image';
+ComfyUI_Rembg_ByQwenImage21[6].inputs.negative_prompt = '';

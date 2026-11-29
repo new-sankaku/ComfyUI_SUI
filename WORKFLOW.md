@@ -213,6 +213,66 @@ BiRefNet系のモデルは初回実行時にHuggingFaceから自動ダウンロ�
 入力名マッチングでは置換されません（型が一致する場合のみ置換される仕様）。
 入力画像名で置換されるのは `LoadImage` の `image`（文字列）だけです。
 
+### Qwen-Image-2.1 ワークフロー
+
+Qwen-Image-2.1（2026-09公開、7B）は1つのモデルで生成・編集・透過PNG出力を行います。
+ComfyUI本体の標準ノード（`TextEncodeQwenImage21` 等）を使うため、ComfyUIを最新（Nightly）に更新してください。
+いずれも初期状態は無効なので、サイドバーの「ComfyUI Workflows」で有効化して使います。
+
+| ワークフロー | タイプ | 内容 |
+|-------------|--------|------|
+| `Qwen_Image_2.1.json` | T2I | テキストから生成。2048×2048まで直接出力可能 |
+| `Qwen_Image_2.1_PE.json` | T2I | 公式のプロンプト補強モデルで、短い文やタグを長い描写文に書き直してから生成する。絵の密度・光・構図が大きく良くなる（1枚約40秒） |
+| `Qwen_Image_2.1_gguf.json` | T2I | GGUF量子化版。VRAMが少ない環境向け（下の注意を参照） |
+| `Qwen_Image_2.1_Edit.json` | I2I | 入力画像をプロンプトの指示で編集。プロンプト内で入力画像を `<image1>` と呼べる |
+| `rembg_Qwen_Image_2.1.json` | REMBG | 編集機能で背景を消す。モデルが直接透過PNGを出力する |
+
+**必要なモデル**（[Comfy-Org/Qwen-Image-2.1](https://huggingface.co/Comfy-Org/Qwen-Image-2.1)）:
+
+| 置き場所 | ファイル |
+|---------|---------|
+| `models/diffusion_models/` | `qwen_image_2.1_int8_convrot.safetensors`（高品質版は `qwen_image_2.1_bf16.safetensors`） |
+| `models/text_encoders/` | `qwen3vl_8b_int8_convrot.safetensors`（高品質版は `qwen3vl_8b_bf16.safetensors`） |
+| `models/vae/` | `qwen_image_2.1_vae_bf16.safetensors` |
+| `models/text_encoders/`（`Qwen_Image_2.1_PE.json` のみ） | `qwen3.5_9b_qwen_image_2.1_pe_t2i.int8_convrot.safetensors`（約9.5GB） |
+
+GGUF版は [abenzerps/Qwen-Image-2.1-Uncensored-GGUF](https://huggingface.co/abenzerps/Qwen-Image-2.1-Uncensored-GGUF) の
+`qwen-image-2.1-UC-Q4_K_M.gguf` を `models/diffusion_models/` に置きます（テキストエンコーダーとVAEは上と同じ）。
+このGGUFは city96版のComfyUI-GGUFでは読み込めず、Qwen-Image-2.1に対応した leejet版（[leejet/ComfyUI-GGUF](https://github.com/leejet/ComfyUI-GGUF)）が必要です。
+VRAM 12GBなら、GGUF版ではなく公式のint8版で動きます。
+
+**注意点:**
+- cfgは公式推奨の1。この値ではネガティブプロンプトは効きません
+- 画質はプロンプトの長さで大きく変わります。短い文やタグだけだと平板な絵になりやすいため、`Qwen_Image_2.1_PE.json` を使うか、服装・髪・光・背景・画風を文章で詳しく書いてください。`masterpiece` などの品質タグは効きません
+- タグで書くと一部が無視されることがあります（例: セーラー服がブレザーになる）。文章で書く方が指示どおりになります
+- 日本語の文字（吹き出しのセリフ等）は正確に描けます。ただし「」で囲んだ文字は括弧ごと描かれます
+- 2048×2048で出すと細部は増えますが、1024の約8倍の時間がかかります
+- まれに特定のシードで編集の指示が無視され、入力画像をくっきりさせただけの結果になります（約50回中1回）。その時はシードを変えてください
+- 背景除去の出力サイズは入力と数ピクセル違うことがあります（例: 832×1216 → 832×1248）
+- 透過画像を作るときは、プロンプトを `This is an RGBA format image with transparency. （内容）. The image has an alpha channel and a transparent background.` の形にします
+- 旧Qwen-Image（20B）やQwen-Image-Edit-2511用のLoRAは構造が違うため効きません
+- 同梱の `ImageEdit_MultiAngle.json` が使うアングル変更LoRAは2511専用で、2.1用は未公開です。I2I Angleモードは従来どおり2511のワークフローを使います
+
+### Krea 2 ワークフロー
+
+Krea 2（Krea AI、2026-06公開）の蒸留版 Turbo を8ステップで動かします。ComfyUI本体の標準ノードだけで動きます。
+初期状態は無効なので、サイドバーの「ComfyUI Workflows」で有効化して使います。
+
+| ワークフロー | タイプ | 内容 |
+|-------------|--------|------|
+| `Krea2_turbo.json` | T2I | テキストから生成（8ステップ、cfg 1） |
+
+**必要なモデル**（[Comfy-Org/Krea-2](https://huggingface.co/Comfy-Org/Krea-2)）:
+
+| 置き場所 | ファイル |
+|---------|---------|
+| `models/diffusion_models/` | `krea2_turbo_fp8_scaled.safetensors`（約13GB） |
+| `models/text_encoders/` | `qwen3vl_4b_fp8_scaled.safetensors`（約5GB） |
+| `models/vae/` | `qwen_image_vae.safetensors`（Qwen-Imageと同じもの） |
+
+**注意点:**
+- 公式テンプレートと同じくネガティブ側は空の条件を渡すため、ネガティブプロンプトは効きません
+
 ### Kandinsky ImageSR 2.0 アップスケールワークフロー
 
 Kandinsky ImageSR 2.0（Kandinsky Lab、2026-11公開）は拡散モデルによる1ステップの超解像です。
