@@ -165,6 +165,15 @@ async function comfyui_view_image_v2(filename, type = 'input') {
     }
 }
 
+// サブフォルダ内のモデル名は、ComfyUIが動くOSの区切り文字で一覧に載る
+// （Windowsは "kandinsky-sr\\a.safetensors"、Linuxは "kandinsky-sr/a.safetensors"）。
+// ワークフローの値が一覧に無く、区切り文字を入れ替えた名前が一覧にあればそちらに合わせる。
+function comfyui_matchPathSeparator_v2(value, options) {
+    if (!options.length || options.includes(value)) return value;
+    const swapped = value.includes('/') ? value.replace(/\//g, '\\') : value.replace(/\\/g, '/');
+    return options.includes(swapped) ? swapped : value;
+}
+
 async function comfyui_fixWorkflowTypes_v2(workflow) {
     const objectInfo = await objectInfoRepository.getObjectInfo();
     if (!objectInfo) {
@@ -196,6 +205,8 @@ async function comfyui_fixWorkflowTypes_v2(workflow) {
                 } else if (currentValue === 'false' || currentValue === false) {
                     node.inputs[inputName] = false;
                 }
+            } else if (typeof currentValue === 'string') {
+                node.inputs[inputName] = comfyui_matchPathSeparator_v2(currentValue, extractComboOptions(inputDef));
             }
         }
     }

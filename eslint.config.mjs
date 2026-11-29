@@ -315,6 +315,7 @@ const projectGlobals = {
     ComfyUI_Rembg_ByBiRefNetPortrait: 'readonly',
     ComfyUI_Rembg_ByBiRefNetMatting: 'readonly',
     ComfyUI_Upscaler: 'readonly',
+    ComfyUI_Upscaler_KandinskyImageSR2: 'readonly',
     ComfyUI_T2A_AudioAce: 'readonly',
     ComfyUI_T2I_Z_Image_turbo: 'readonly',
     ComfyUI_T2I_Qwen_Image_gguf: 'readonly',

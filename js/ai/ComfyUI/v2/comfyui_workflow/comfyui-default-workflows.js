@@ -142,6 +142,12 @@ const comfyuiDefaultWorkflows = [
         workflow: ComfyUI_Upscaler,
         enabled: true,
     },
+    {
+        name: 'Upscaler_Kandinsky_ImageSR_2.0.json',
+        type: 'Upscaler',
+        workflow: ComfyUI_Upscaler_KandinskyImageSR2,
+        enabled: false,
+    },
 
     {
         name: 'audio_ace_step_1_5_split.json',

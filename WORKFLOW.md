@@ -213,6 +213,30 @@ BiRefNet系のモデルは初回実行時にHuggingFaceから自動ダウンロ�
 入力名マッチングでは置換されません（型が一致する場合のみ置換される仕様）。
 入力画像名で置換されるのは `LoadImage` の `image`（文字列）だけです。
 
+### Kandinsky ImageSR 2.0 アップスケールワークフロー
+
+Kandinsky ImageSR 2.0（Kandinsky Lab、2026-11公開）は拡散モデルによる1ステップの超解像です。
+ESRGAN系より細部（髪・布・文字）を描き足して拡大します。
+初期状態は無効なので、サイドバーの「ComfyUI Workflows」で有効化して使います。
+
+| ワークフロー | タイプ | 内容 |
+|-------------|--------|------|
+| `Upscaler_Kandinsky_ImageSR_2.0.json` | Upscaler | 2倍に拡大（`scale` を `4x` にすると4倍） |
+
+**必要なカスタムノード**: [ComfyUI-KandinskySR](https://github.com/PedroMarinhoDev/ComfyUI-KandinskySR)（ComfyUI Managerで「Kandinsky SR」を検索）
+
+**必要なモデル**（[PedroMarinhoDev/Kandinsky-SR-ComfyUI](https://huggingface.co/PedroMarinhoDev/Kandinsky-SR-ComfyUI)）:
+
+| 置き場所 | ファイル |
+|---------|---------|
+| `models/diffusion_models/kandinsky-sr/` | `kandinsky_image_sr_2.0_int8_convrot.safetensors`（約5GB。高品質版は `kandinsky_image_sr_2.0_bf16.safetensors`、約9GB・VRAM約12GB） |
+| `models/vae/` | `ae.safetensors`（FLUX.1のVAE） |
+
+**注意点:**
+- `UpscaleModelLoader` を使わないため、画面の「アップスケーラーモデル」の選択はこのワークフローには効きません
+- `creativity`（0〜8、既定4）を上げるほど細部を多く描き足します。元画像から離れたくない場合は下げてください
+- シードはありません。同じ入力からは同じ出力になります
+
 ### I2I Angleモードについて
 
 I2I Angleモードは特別なワークフロータイプではなく、**I2Iワークフロー**を使用します。
