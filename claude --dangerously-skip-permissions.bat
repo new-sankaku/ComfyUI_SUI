@@ -1,1 +1,1 @@
-claude --dangerously-skip-permissions
+claude --rc --dangerously-skip-permissions --chrome
