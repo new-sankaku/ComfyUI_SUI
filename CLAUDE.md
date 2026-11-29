@@ -86,3 +86,11 @@ executeWorkflowAudio(workflow)  ← 通常画面の音声生成（generator.js�
 ```
 
 - generator.js等の呼び出し側で独自のポーリングやAPI呼び出しを実装してはいけない
+
+## ComfyUIで画像を作るときのファイル名
+
+画像を作るたびにファイル名を変えない。名前は通し番号にする。
+
+- ComfyUIへ投げるときの保存名の頭（filename_prefix）は `日付/ComfyUI` で固定する。ComfyUIが `ComfyUI_00001_.png` のように番号を自動で振る。
+- 一覧画像は、生成画像と同じ日付フォルダ（例: `C:\400_AI_Illust\StabilityMatrix\Images\Text2Img\2026-10-27`）に置き、`一覧_00001.png` のように通し番号にする。既存の最大番号の次を使う。
+- 試した設定（プロンプトの違い・SEED）はファイル名に入れず、一覧画像の中の見出しに書く。
