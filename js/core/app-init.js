@@ -68,6 +68,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('btnModeI2I').addEventListener('click', () => switchMode('i2i'));
     $('btnModeI2ILoop').addEventListener('click', () => switchMode('i2iloop'));
     $('btnModeI2IAngle').addEventListener('click', () => switchMode('i2iangle'));
+    $('btnModeI2ILayer').addEventListener('click', () => switchMode('i2ilayer'));
     $('btnModeUpscaleLoop').addEventListener('click', () => switchMode('upscaleloop'));
     $('btnModeRembgLoop').addEventListener('click', () => switchMode('rembgloop'));
     $('btnModeT2A').addEventListener('click', () => switchMode('t2a'));
@@ -81,6 +82,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('btnGenerateI2I').addEventListener('click', generateImageI2I);
     $('btnGenerateI2ILoop').addEventListener('click', generateImageI2ILoop);
     $('btnGenerateI2IAngle').addEventListener('click', generateImageI2IAngle);
+    $('btnGenerateI2ILayer').addEventListener('click', generateImageI2ILayer);
     $('btnGenerateUpscaleLoop').addEventListener('click', generateImageUpscaleLoop);
     $('btnGenerateRembgLoop').addEventListener('click', generateImageRembgLoop);
     $('btnGenerateT2A').addEventListener('click', generateImageT2A);
@@ -89,6 +91,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('btnCancelI2I').addEventListener('click', cancelGeneration);
     $('btnCancelI2ILoop').addEventListener('click', cancelGeneration);
     $('btnCancelI2IAngle').addEventListener('click', cancelGeneration);
+    $('btnCancelI2ILayer').addEventListener('click', cancelGeneration);
     $('btnCancelUpscaleLoop').addEventListener('click', cancelGeneration);
     $('btnCancelRembgLoop').addEventListener('click', cancelGeneration);
     $('btnCancelT2A').addEventListener('click', cancelGeneration);
@@ -148,6 +151,16 @@ document.addEventListener('DOMContentLoaded', async () => {
             i2iangleUploadedFileNames = names;
         },
         'i2iangleImageCount'
+    );
+    setupI2IImageUpload(
+        'i2ilayerImageInput',
+        'i2ilayerImagePreview',
+        'i2ilayerImageUploadArea',
+        () => i2ilayerUploadedFileNames,
+        (names) => {
+            i2ilayerUploadedFileNames = names;
+        },
+        'i2ilayerImageCount'
     );
     setupI2IImageUpload(
         'upscaleloopImageInput',

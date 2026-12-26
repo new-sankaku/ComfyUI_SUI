@@ -6,6 +6,7 @@ let workflowEditorInitialized = false;
 let i2iUploadedFileNames = [];
 let i2iloopUploadedFileNames = [];
 let i2iangleUploadedFileNames = [];
+let i2ilayerUploadedFileNames = [];
 let upscaleloopUploadedFileNames = [];
 let rembgloopUploadedFileNames = [];
 /* eslint-enable prefer-const */
@@ -350,6 +351,11 @@ async function executeWorkflow(workflow) {
     }
     return { image: result };
 }
+async function executeWorkflowAllImages(workflow) {
+    const result = await comfyui_put_queue_all_images_v2(workflow);
+    if (result.error) throw new Error(result.message || 'Unknown error');
+    return { images: result.images };
+}
 async function uploadImageToComfyUI(file) {
     const formData = new FormData();
     formData.append('image', file);
@@ -477,21 +483,54 @@ function updateI2IImageCount(countId, count) {
         countEl.textContent = count > 0 ? `(${count}${I18nManager.t('common.imageCount')})` : '';
     }
 }
-async function generateImageI2IExec(countPerImage) {
+// I2IとI2Iレイヤーで違う部分だけをまとめたもの。生成の流れはgenerateImageI2IExecを共用する
+const I2I_MODES = {
+    normal: {
+        workflowType: 'I2I',
+        buttonKey: 'i2I',
+        getFileNames: () => i2iUploadedFileNames,
+        getPrompt: () => getProcessedPromptForGeneration(),
+        execute: (workflow) => executeWorkflow(workflow),
+        display: (result, index, prompt) => {
+            displayGeneratedImage(result.image, index, prompt, [
+                { fieldId: 'prompt', text: getRawPromptText() },
+                { fieldId: 'negative_prompt', text: getRawNegativePromptText() },
+            ]);
+        },
+    },
+    layer: {
+        workflowType: 'I2I_Layer',
+        buttonKey: 'i2ILayer',
+        getFileNames: () => i2ilayerUploadedFileNames,
+        getPrompt: () => processPromptWithWildcard($('i2ilayerPrompt').value.trim()),
+        execute: (workflow) => executeWorkflowAllImages(workflow),
+        display: (result, index, prompt) => {
+            const historyConfig = [{ fieldId: 'i2ilayerPrompt', text: $('i2ilayerPrompt').value.trim() }];
+            // 新しい画像ほど上に並ぶため、後ろのレイヤーから追加して「全体、レイヤー1、レイヤー2…」の順にする。
+            // 透過を保つため、画像へのプロンプト書き込みはしない
+            for (let layer = result.images.length - 1; layer >= 0; layer--) {
+                const history = layer === 0 ? historyConfig : null;
+                displayGeneratedImage(result.images[layer], `${index}-${layer}`, prompt, history, true);
+            }
+        },
+    },
+};
+async function generateImageI2IExec(countPerImage, mode = I2I_MODES.normal) {
     if (isGenerating) return;
-    if (i2iUploadedFileNames.length === 0) {
+    const uploadedFileNames = mode.getFileNames();
+    if (uploadedFileNames.length === 0) {
         createToastError(I18nManager.t('toast.inputError'), I18nManager.t('toast.uploadImage'));
         return;
     }
     isGenerating = true;
     isCancelled = false;
     countPerImage = countPerImage || 1;
-    showCancelButton('i2I');
-    setGenerateButtonGenerating('i2I', true);
+    showCancelButton(mode.buttonKey);
+    setGenerateButtonGenerating(mode.buttonKey, true);
     try {
-        const baseWorkflow = await comfyUIWorkflowRepository.getEnabledWorkflowByType('I2I');
+        const baseWorkflow = await comfyUIWorkflowRepository.getEnabledWorkflowByType(mode.workflowType);
         if (!baseWorkflow) {
-            ErrorGuideDialog.show(ErrorGuideDialog.ERROR_TYPES.WORKFLOW_NOT_FOUND, { workflowType: 'I2I' });
+            ErrorGuideDialog.show(ErrorGuideDialog.ERROR_TYPES.WORKFLOW_NOT_FOUND, { workflowType: mode.workflowType });
             $('generationStatus').textContent = I18nManager.t('status.workflowNotSet');
             $('generationStatus').style.color = '#f44336';
             return;
@@ -499,7 +538,7 @@ async function generateImageI2IExec(countPerImage) {
         const width = parseInt($('width').value);
         const height = parseInt($('height').value);
         const baseSeed = parseInt($('seed').value);
-        const totalImages = i2iUploadedFileNames.length;
+        const totalImages = uploadedFileNames.length;
         const totalGenerations = totalImages * countPerImage;
         $('generationStatus').textContent = I18nManager.t('status.generatingProgress')
             .replace('{current}', 1)
@@ -508,14 +547,14 @@ async function generateImageI2IExec(countPerImage) {
         resetGenerationTimeStats();
         let generationIndex = 0;
         for (let imgIdx = 0; imgIdx < totalImages; imgIdx++) {
-            const uploadFileName = i2iUploadedFileNames[imgIdx];
+            const uploadFileName = uploadedFileNames[imgIdx];
             for (let i = 0; i < countPerImage; i++) {
                 if (isCancelled) {
                     $('generationStatus').textContent = I18nManager.t('status.cancelled');
                     $('generationStatus').style.color = '#ff9800';
                     break;
                 }
-                const prompt = await getProcessedPromptForGeneration();
+                const prompt = await mode.getPrompt();
                 const negativePrompt = await getProcessedNegativePromptForGeneration();
                 const currentSeed =
                     baseSeed === -1 ? Math.floor(Math.random() * 0xffffffff) : baseSeed + generationIndex;
@@ -533,21 +572,18 @@ async function generateImageI2IExec(countPerImage) {
                     height: height,
                     uploadFileName: uploadFileName,
                 };
-                const workflow = comfyuiReplacePlaceholders(baseWorkflow, requestData, 'I2I');
-                generatorLogger.debug('Generated I2I Workflow JSON:', JSON.stringify(workflow, null, 2));
+                const workflow = comfyuiReplacePlaceholders(baseWorkflow, requestData, mode.workflowType);
+                generatorLogger.debug(
+                    `Generated ${mode.workflowType} Workflow JSON:`,
+                    JSON.stringify(workflow, null, 2)
+                );
                 const startTime = performance.now();
-                const result = await executeWorkflow(workflow);
+                const result = await mode.execute(workflow);
                 const endTime = performance.now();
                 const genTime = Math.round(endTime - startTime);
                 updateGenerationTimeStats(genTime);
-                DashboardUI.recordGeneration('I2I', genTime, prompt);
-                if (result && result.image) {
-                    const historyConfig = [
-                        { fieldId: 'prompt', text: getRawPromptText() },
-                        { fieldId: 'negative_prompt', text: getRawNegativePromptText() },
-                    ];
-                    displayGeneratedImage(result.image, generationIndex, prompt, historyConfig);
-                }
+                DashboardUI.recordGeneration(mode.workflowType, genTime, prompt);
+                if (result) mode.display(result, generationIndex, prompt);
             }
             if (isCancelled) break;
         }
@@ -562,9 +598,16 @@ async function generateImageI2IExec(countPerImage) {
     } finally {
         isGenerating = false;
         isCancelled = false;
-        hideCancelButton('i2I');
-        setGenerateButtonGenerating('i2I', false);
+        hideCancelButton(mode.buttonKey);
+        setGenerateButtonGenerating(mode.buttonKey, false);
     }
+}
+async function generateImageI2ILayer() {
+    if (!$('i2ilayerPrompt').value.trim()) {
+        createToastError(I18nManager.t('toast.inputError'), I18nManager.t('toast.enterLayerPrompt'));
+        return;
+    }
+    await generateImageI2IExec(1, I2I_MODES.layer);
 }
 async function generateImageI2ILoopExec(positivePrompts, negativePrompts, position, basePositive, baseNegative) {
     if (isGenerating) return;

@@ -162,12 +162,13 @@ comfyuiReplacePlaceholders(workflow, requestData, Type)
 
 ## ワークフロータイプ
 
-ワークフローエディタで選択できるタイプは4種類です。
+ワークフローエディタで選択できる主なタイプは5種類です。
 
 | タイプ | 説明 | 必須プレースホルダー |
 |--------|------|---------------------|
 | **T2I** | Text-to-Image | `%prompt%`, `%negative%` |
 | **I2I** | Image-to-Image | `%prompt%`, `%negative%`, `image`入力 |
+| **I2I_Layer** | 画像をレイヤーに分解 | `%prompt%`, `image`入力 |
 | **REMBG** | 背景除去 | `image`入力 |
 | **Upscaler** | アップスケール | `image`入力 |
 
@@ -184,6 +185,7 @@ UIの生成モードとワークフロータイプの対応:
 | I2I | I2I | 画像を入力として生成 |
 | I2I Loop | I2I | 画像×プロンプトリストで連続生成 |
 | **I2I Angle** | **I2I** | `%AnglePrompt%`を使用するI2Iワークフローが必要 |
+| Image2Imageレイヤー | I2I_Layer | 1枚の画像を複数の透過レイヤーに分解し、全レイヤーを表示 |
 | Upscaleループ | Upscaler | 複数画像を連続アップスケール |
 | 背景除去ループ | REMBG | 複数画像を連続で背景除去 |
 
@@ -272,6 +274,42 @@ Krea 2（Krea AI、2026-06公開）の蒸留版 Turbo を8ステップで動か�
 
 **注意点:**
 - 公式テンプレートと同じくネガティブ側は空の条件を渡すため、ネガティブプロンプトは効きません
+
+### Ming-Image-0.2 レイヤー分解ワークフロー
+
+Ming-Image-0.2-Design-Layer（inclusionAI、6B）は、1枚の絵を複数の透過PNGレイヤーに分解します。
+隠れていた部分は描き足されます。ComfyUI本体の標準ノードだけで動きます（0.49.0で確認）。
+左メニューの「Image2Imageレイヤー」で使います。
+
+| ワークフロー | タイプ | 内容 |
+|-------------|--------|------|
+| `Ming_Image_0.2_Layer.json` | I2I_Layer | 入力画像を、プロンプトで指定したレイヤーに分解（12ステップ） |
+
+**必要なモデル**（[Comfy-Org/Ming-Image](https://huggingface.co/Comfy-Org/Ming-Image)）:
+
+| 置き場所 | ファイル |
+|---------|---------|
+| `models/diffusion_models/` | `ming_image_0.2_design_layer_int8_convrot.safetensors`（約6GB） |
+| `models/text_encoders/` | `ming_image_0.2_ling_mini_2.0_layer_w4a8.safetensors`（約13GB） |
+| `models/vae/` | `ming_image_vae_bf16.safetensors`（約0.3GB） |
+
+**プロンプトの書き方**（手前のレイヤーから順に、英語で書く）:
+
+```
+Decompose this image into 3 layers with the following specifications:
+
+Number of layers: 3
+Layer 1: The long sword with a glowing red blade.
+Layer 2: The female knight with long white hair and black armor.
+Layer 3: The background with a gothic castle and a full moon.
+```
+
+**注意点:**
+- レイヤー数は `Number of layers: N` から読み取ります。書かれていない場合は4枚になります
+- 1回の実行で「レイヤー数＋1」枚を保存します。画面にはすべて表示され、番号の末尾が `-0` のものが全体の絵、`-1` 以降がレイヤー1からの順です
+- 画面の幅・高さは効きません。入力画像の縦横比のまま、公式の512設定（約0.25メガピクセル）で処理します
+- 1024で処理するには `megapixels` を `1.0` にします。VRAM 12GBでは7レイヤーは動きましたが、9レイヤーはエラーになりました
+- ネガティブプロンプトは効きません
 
 ### Kandinsky ImageSR 2.0 アップスケールワークフロー
 

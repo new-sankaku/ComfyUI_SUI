@@ -1,5 +1,16 @@
 // Workflow type definitions
-const comfyuiTypes = ['T2I', 'I2I', 'I2I_Inpaint', 'I2I_Outpaint', 'I2I_Text', 'I2I_Angle', 'REMBG', 'Upscaler', 'T2A'];
+const comfyuiTypes = [
+    'T2I',
+    'I2I',
+    'I2I_Inpaint',
+    'I2I_Outpaint',
+    'I2I_Text',
+    'I2I_Angle',
+    'I2I_Layer',
+    'REMBG',
+    'Upscaler',
+    'T2A',
+];
 
 // Types that require image upload before processing
 const comfyuiImageUploadTypes = new Set([
@@ -8,6 +19,7 @@ const comfyuiImageUploadTypes = new Set([
     'I2I_Outpaint',
     'I2I_Text',
     'I2I_Angle',
+    'I2I_Layer',
     'REMBG',
     'Upscaler',
 ]);

@@ -10,6 +10,7 @@ function switchMode(mode) {
         i2i: 'modes.i2i',
         i2iloop: 'modes.i2iLoop',
         i2iangle: 'modes.i2iAngle',
+        i2ilayer: 'modes.i2iLayer',
         upscaleloop: 'modes.upscaleLoop',
         rembgloop: 'modes.rembgLoop',
         t2a: 'modes.t2a',
@@ -22,6 +23,7 @@ function switchMode(mode) {
         i2i: 'i2iModeConfig',
         i2iloop: 'i2iloopModeConfig',
         i2iangle: 'i2iangleModeConfig',
+        i2ilayer: 'i2ilayerModeConfig',
         upscaleloop: 'upscaleloopModeConfig',
         rembgloop: 'rembgloopModeConfig',
         t2a: 't2aModeConfig',
@@ -36,6 +38,7 @@ function updateTabDisabledStates(mode) {
         i2i: ['basic', 't2a'],
         i2iloop: ['basic', 't2a'],
         i2iangle: ['basic', 't2a'],
+        i2ilayer: ['basic', 't2a'],
         upscaleloop: ['basic', 't2a'],
         rembgloop: ['basic', 't2a'],
         t2a: ['basic'],
@@ -108,12 +111,14 @@ async function updateWorkflowDisplays() {
         const t2iWorkflow = workflows.find((w) => w.type === 'T2I' && w.enabled);
         const i2iWorkflow = workflows.find((w) => w.type === 'I2I' && w.enabled);
         const i2iAngleWorkflow = workflows.find((w) => w.type === 'I2I_Angle' && w.enabled);
+        const i2iLayerWorkflow = workflows.find((w) => w.type === 'I2I_Layer' && w.enabled);
         const upscaleWorkflow = workflows.find((w) => w.type === 'Upscaler' && w.enabled);
         const rembgWorkflow = workflows.find((w) => w.type === 'REMBG' && w.enabled);
         const t2aWorkflow = workflows.find((w) => w.type === 'T2A' && w.enabled);
         const t2iName = t2iWorkflow ? t2iWorkflow.name : I18nManager.t('config.notSelected');
         const i2iName = i2iWorkflow ? i2iWorkflow.name : I18nManager.t('config.notSelected');
         const i2iAngleName = i2iAngleWorkflow ? i2iAngleWorkflow.name : I18nManager.t('config.notSelected');
+        const i2iLayerName = i2iLayerWorkflow ? i2iLayerWorkflow.name : I18nManager.t('config.notSelected');
         const upscaleName = upscaleWorkflow ? upscaleWorkflow.name : I18nManager.t('config.notSelected');
         const rembgName = rembgWorkflow ? rembgWorkflow.name : I18nManager.t('config.notSelected');
         const t2aName = t2aWorkflow ? t2aWorkflow.name : I18nManager.t('config.notSelected');
@@ -122,6 +127,7 @@ async function updateWorkflowDisplays() {
         setWorkflowDisplayName('i2iWorkflowDisplay', i2iName);
         setWorkflowDisplayName('i2iloopWorkflowDisplay', i2iName);
         setWorkflowDisplayName('i2iangleWorkflowDisplay', i2iAngleName);
+        setWorkflowDisplayName('i2ilayerWorkflowDisplay', i2iLayerName);
         setWorkflowDisplayName('upscaleloopWorkflowDisplay', upscaleName);
         setWorkflowDisplayName('rembgloopWorkflowDisplay', rembgName);
         setWorkflowDisplayName('t2aWorkflowDisplay', t2aName);
@@ -130,13 +136,15 @@ async function updateWorkflowDisplays() {
                 ? t2aName
                 : currentMode === 'i2iangle'
                   ? i2iAngleName
-                  : currentMode.startsWith('i2i')
-                    ? i2iName
-                    : currentMode === 'upscaleloop'
-                      ? upscaleName
-                      : currentMode === 'rembgloop'
-                        ? rembgName
-                        : t2iName;
+                  : currentMode === 'i2ilayer'
+                    ? i2iLayerName
+                    : currentMode.startsWith('i2i')
+                      ? i2iName
+                      : currentMode === 'upscaleloop'
+                        ? upscaleName
+                        : currentMode === 'rembgloop'
+                          ? rembgName
+                          : t2iName;
     } catch (error) {
         console.error('ワークフロー表示更新エラー:', error);
     }

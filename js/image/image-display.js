@@ -8,7 +8,7 @@ function getImageList() {
     }
     return list;
 }
-function displayGeneratedImage(imageUrl, index, prompt, historyConfig) {
+function displayGeneratedImage(imageUrl, index, prompt, historyConfig, skipMetadata) {
     var container = $('generatedImageContainer');
     var placeholder = $('noImagePlaceholder');
     if (placeholder) placeholder.style.display = 'none';
@@ -17,7 +17,7 @@ function displayGeneratedImage(imageUrl, index, prompt, historyConfig) {
     item.className = 'generated-image-item';
     var img = document.createElement('img');
     img.alt = 'Generated image ' + (index || '');
-    var metadataEnabled = $('metadataEnabled').checked;
+    var metadataEnabled = !skipMetadata && $('metadataEnabled').checked;
     if (metadataEnabled) {
         applyMetadataMarker(imageUrl, prompt).then(async function (markedUrl) {
             img.src = markedUrl;

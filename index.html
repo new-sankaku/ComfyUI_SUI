@@ -58,6 +58,10 @@
                         <span class="menu-icon">∠</span
                         ><span class="menu-label" data-i18n="modes.i2iAngle">Image2Imageアングル</span>
                     </button>
+                    <button class="menu-button" data-mode="i2ilayer" id="btnModeI2ILayer">
+                        <span class="menu-icon">❏</span
+                        ><span class="menu-label" data-i18n="modes.i2iLayer">Image2Imageレイヤー</span>
+                    </button>
                     <button class="menu-button" data-mode="upscaleloop" id="btnModeUpscaleLoop">
                         <span class="menu-icon">⤢</span
                         ><span class="menu-label" data-i18n="modes.upscaleLoop">Upscaleループ</span>
@@ -418,6 +422,74 @@
                     <button
                         class="generate-button cancel-button"
                         id="btnCancelI2IAngle"
+                        style="margin-top: 8px; flex-shrink: 0; display: none"
+                        data-i18n="config.cancel"
+                    >
+                        キャンセル
+                    </button>
+                </div>
+                <div id="i2ilayerModeConfig" class="mode-config-content">
+                    <div class="form-group" style="flex-shrink: 0">
+                        <label data-i18n="config.workflowI2ILayer">ワークフロー (I2I_Layer)</label>
+                        <div
+                            class="workflow-display workflow-select"
+                            id="i2ilayerWorkflowDisplay"
+                            data-workflow-type="I2I_Layer"
+                            role="button"
+                            tabindex="0"
+                        >
+                            <span class="workflow-select-name" data-i18n="config.notSelected">未選択</span>
+                            <span class="workflow-select-arrow">▼</span>
+                        </div>
+                    </div>
+                    <div class="form-group" style="flex-shrink: 0">
+                        <label
+                            ><span data-i18n="config.inputImage">入力画像</span>
+                            <span class="i2i-image-count" id="i2ilayerImageCount"></span
+                        ></label>
+                        <div class="i2i-image-upload-area" id="i2ilayerImageUploadArea">
+                            <input
+                                type="file"
+                                id="i2ilayerImageInput"
+                                accept="image/*"
+                                multiple
+                                style="display: none"
+                            />
+                            <div class="i2i-image-preview-grid" id="i2ilayerImagePreview">
+                                <div class="i2i-image-placeholder" data-i18n="config.dropImage">
+                                    クリックまたはドラッグ&ドロップで画像を選択（複数可）
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group loop-textarea-group">
+                        <div class="loop-textarea-label">
+                            <span data-i18n="config.layerPrompt">レイヤーの指定（英語）</span>
+                        </div>
+                        <textarea id="i2ilayerPrompt">
+Decompose this image into 4 layers with the following specifications:
+
+Number of layers: 4
+Layer 1: All text and speech balloons.
+Layer 2: The main character.
+Layer 3: The other objects in front of the background.
+Layer 4: The background.</textarea
+                        >
+                        <span style="font-size: 11px; color: #888" data-i18n="config.layerPromptHint"
+                            >手前のレイヤーから順に書きます。枚数は「Number of layers」の数字で決まります。</span
+                        >
+                    </div>
+                    <button
+                        class="generate-button"
+                        id="btnGenerateI2ILayer"
+                        style="flex-shrink: 0"
+                        data-i18n="config.layerGenerate"
+                    >
+                        レイヤー分け
+                    </button>
+                    <button
+                        class="generate-button cancel-button"
+                        id="btnCancelI2ILayer"
                         style="margin-top: 8px; flex-shrink: 0; display: none"
                         data-i18n="config.cancel"
                     >
@@ -932,6 +1004,7 @@ pop, female vocals, emotional, piano, strings</textarea
                                     <option value="I2I">I2I</option>
                                     <option value="I2I_Loop">I2I Loop</option>
                                     <option value="I2I_Angle">T2I Angle</option>
+                                    <option value="I2I_Layer">I2I Layer</option>
                                     <option value="Upscale">Upscale</option>
                                     <option value="Rembg">Rembg</option>
                                     <option value="T2A">T2A</option>

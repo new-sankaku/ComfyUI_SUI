@@ -108,6 +108,7 @@ class ComfyUIWorkflowEditor {
     }
 
     async addDefaultWorkflows() {
+        await this.moveDefaultWorkflowTypes();
         for (const workflow of comfyuiDefaultWorkflows) {
             const exists = await comfyUIWorkflowRepository.existsByName(workflow.name);
             if (!exists) {
@@ -121,6 +122,22 @@ class ComfyUIWorkflowEditor {
                     workflow.enabled
                 );
             }
+        }
+    }
+
+    // 種類を変えたデフォルトワークフローが、前の種類のまま保存されていれば移す
+    async moveDefaultWorkflowTypes() {
+        const movedDefaults = comfyuiDefaultWorkflows.filter((workflow) => workflow.previousType);
+        const savedWorkflows = await comfyUIWorkflowRepository.getAllWorkflows();
+        for (const { name, type, previousType, enabled } of movedDefaults) {
+            const saved = savedWorkflows.find((w) => w.name === name && w.type === previousType);
+            if (!saved) continue;
+            await comfyUIWorkflowRepository.saveWorkflow(type, saved.id, name, saved.workflowJson, enabled);
+            if (!saved.enabled) continue;
+            // 移したものが選択中だった場合、前の種類が未選択にならないようデフォルトに戻す
+            const fallback = comfyuiDefaultWorkflows.find((w) => w.type === previousType && w.enabled);
+            const savedFallback = fallback && savedWorkflows.find((w) => w.name === fallback.name);
+            if (savedFallback) await comfyUIWorkflowRepository.setEnabledWorkflow(previousType, savedFallback.id);
         }
     }
 

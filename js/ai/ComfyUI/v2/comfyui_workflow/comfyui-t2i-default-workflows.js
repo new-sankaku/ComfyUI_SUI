@@ -697,6 +697,204 @@ const ComfyUI_I2I_Qwen_Image_2_1_Edit = {
     },
 };
 
+// Ming-Image-0.2-Design-Layer（1枚の絵を透過レイヤーに分解する）。
+// レイヤー数はプロンプトの「Number of layers: N」から読み取り、書かれていなければ4枚にする。
+// 作業サイズは入力画像の縦横比から決めるため、画面の幅・高さの設定は効かない。
+// 公式のCFG 2.0は「pos + 2.0 * (pos - neg)」の式なので、KSamplerでは3にあたる。
+const ComfyUI_I2I_Ming_Image_0_2_Layer = {
+    1: {
+        inputs: {
+            unet_name: 'ming_image_0.2_design_layer_int8_convrot.safetensors',
+            weight_dtype: 'default',
+        },
+        class_type: 'UNETLoader',
+        _meta: {
+            title: 'Load Diffusion Model',
+        },
+    },
+    2: {
+        inputs: {
+            clip_name: 'ming_image_0.2_ling_mini_2.0_layer_w4a8.safetensors',
+            type: 'qwen_image',
+            device: 'default',
+        },
+        class_type: 'CLIPLoader',
+        _meta: {
+            title: 'Load CLIP',
+        },
+    },
+    3: {
+        inputs: {
+            vae_name: 'ming_image_vae_bf16.safetensors',
+        },
+        class_type: 'VAELoader',
+        _meta: {
+            title: 'Load VAE',
+        },
+    },
+    4: {
+        inputs: {
+            image: 'example.png',
+            upload: 'image',
+        },
+        class_type: 'LoadImage',
+        _meta: {
+            title: 'Load Image',
+        },
+    },
+    5: {
+        inputs: {
+            upscale_method: 'lanczos',
+            megapixels: 0.25,
+            resolution_steps: 16,
+            image: ['4', 0],
+        },
+        class_type: 'ImageScaleToTotalPixels',
+        _meta: {
+            title: 'Working Resolution (0.25 = 512, 1.0 = 1024)',
+        },
+    },
+    6: {
+        inputs: {
+            image: ['5', 0],
+        },
+        class_type: 'GetImageSize',
+        _meta: {
+            title: 'Get Image Size',
+        },
+    },
+    7: {
+        inputs: {
+            string_a: '%prompt%',
+            string_b: 'Number of layers: 4',
+            delimiter: '\n',
+        },
+        class_type: 'StringConcatenate',
+        _meta: {
+            title: 'Layer Count Source (fallback: 4)',
+        },
+    },
+    8: {
+        inputs: {
+            string: ['7', 0],
+            regex_pattern: '(?:number of layers:\\s*|decompose this image into\\s+)(\\d+)',
+            mode: 'First Group',
+            case_insensitive: true,
+            multiline: false,
+            dotall: false,
+            group_index: 1,
+        },
+        class_type: 'RegexExtract',
+        _meta: {
+            title: 'Read Layer Count',
+        },
+    },
+    9: {
+        inputs: {
+            value: ['8', 0],
+        },
+        class_type: 'ComfyNumberConvert',
+        _meta: {
+            title: 'Layer Count',
+        },
+    },
+    10: {
+        inputs: {
+            width: ['6', 0],
+            height: ['6', 1],
+            layers: ['9', 1],
+            batch_size: 1,
+        },
+        class_type: 'EmptyQwenImageLayeredLatentImage',
+        _meta: {
+            title: 'Empty Layered Latent',
+        },
+    },
+    11: {
+        inputs: {
+            prompt: '%prompt%',
+            clip: ['2', 0],
+            vae: ['3', 0],
+            'images.image_1': ['5', 0],
+        },
+        class_type: 'TextEncodeMingImageEdit',
+        _meta: {
+            title: 'Text Encode Ming Image Edit',
+        },
+    },
+    12: {
+        inputs: {
+            conditioning: ['11', 0],
+        },
+        class_type: 'ConditioningZeroOut',
+        _meta: {
+            title: 'Conditioning Zero Out',
+        },
+    },
+    13: {
+        inputs: {
+            max_shift: 1.15,
+            base_shift: 0.5,
+            width: ['6', 0],
+            height: ['6', 1],
+            model: ['1', 0],
+        },
+        class_type: 'ModelSamplingFlux',
+        _meta: {
+            title: 'ModelSamplingFlux',
+        },
+    },
+    14: {
+        inputs: {
+            seed: 0,
+            steps: 12,
+            cfg: 3,
+            sampler_name: 'euler',
+            scheduler: 'simple',
+            denoise: 1,
+            model: ['13', 0],
+            positive: ['11', 0],
+            negative: ['12', 0],
+            latent_image: ['10', 0],
+        },
+        class_type: 'KSampler',
+        _meta: {
+            title: 'KSampler',
+        },
+    },
+    15: {
+        inputs: {
+            dim: 't',
+            slice_size: 1,
+            samples: ['14', 0],
+        },
+        class_type: 'LatentCutToBatch',
+        _meta: {
+            title: 'Split Layers',
+        },
+    },
+    16: {
+        inputs: {
+            samples: ['15', 0],
+            vae: ['3', 0],
+        },
+        class_type: 'VAEDecode',
+        _meta: {
+            title: 'VAE Decode',
+        },
+    },
+    17: {
+        inputs: {
+            filename_prefix: '%date:yyyy-MM-dd%/ComfyUI',
+            images: ['16', 0],
+        },
+        class_type: 'SaveImage',
+        _meta: {
+            title: 'Save Image',
+        },
+    },
+};
+
 const ComfyUI_T2I_BySDXL_faceDetailer_Lora = {
     3: {
         inputs: {

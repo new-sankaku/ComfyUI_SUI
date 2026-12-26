@@ -132,6 +132,7 @@ async function saveFormSettings() {
         i2iloopPositivePrompts: $('i2iloopPositivePrompts').value,
         i2iloopNegativePrompts: $('i2iloopNegativePrompts').value,
         i2ianglePrompts: $('i2ianglePrompts').value,
+        i2ilayerPrompt: $('i2ilayerPrompt').value,
         metadataEnabled: $('metadataEnabled').checked,
         metadataFirstLineOnly: $('metadataFirstLineOnly').checked,
         metadataPosition: $('metadataPosition').value,
@@ -166,6 +167,7 @@ async function loadFormSettings() {
     if (settings.i2iloopPositivePrompts) $('i2iloopPositivePrompts').value = settings.i2iloopPositivePrompts;
     if (settings.i2iloopNegativePrompts) $('i2iloopNegativePrompts').value = settings.i2iloopNegativePrompts;
     if (settings.i2ianglePrompts) $('i2ianglePrompts').value = settings.i2ianglePrompts;
+    if (settings.i2ilayerPrompt) $('i2ilayerPrompt').value = settings.i2ilayerPrompt;
     if (settings.metadataEnabled !== undefined) $('metadataEnabled').checked = settings.metadataEnabled;
     if (settings.metadataFirstLineOnly !== undefined)
         $('metadataFirstLineOnly').checked = settings.metadataFirstLineOnly;
@@ -205,6 +207,7 @@ function setupAutoSave() {
         'i2iloopPositivePrompts',
         'i2iloopNegativePrompts',
         'i2ianglePrompts',
+        'i2ilayerPrompt',
         'metadataEnabled',
         'metadataFirstLineOnly',
         'metadataPosition',

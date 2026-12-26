@@ -250,6 +250,19 @@ async function comfyui_put_queue_v2(workflow) {
     return await comfyui_get_image_v2(imageData);
 }
 
+// 1回の実行で複数枚を出すワークフロー用。出力された画像をすべて、出力順の配列で返す
+async function comfyui_put_queue_all_images_v2(workflow) {
+    const result = await comfyui_execute_and_wait_v2(workflow);
+    if (result.error) return result;
+
+    const imageDataList = Object.values(result.outputs).flatMap((output) => output.images || []);
+    if (imageDataList.length === 0) return { error: true, message: 'No image output found', details: '' };
+
+    const images = await Promise.all(imageDataList.map((imageData) => comfyui_get_image_v2(imageData)));
+    if (images.includes(null)) return { error: true, message: 'Failed to retrieve image', details: '' };
+    return { error: false, images: images };
+}
+
 async function comfyui_get_image_v2(imageDataToReceive) {
     try {
         const params = new URLSearchParams({

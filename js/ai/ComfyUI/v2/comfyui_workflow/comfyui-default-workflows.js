@@ -178,6 +178,13 @@ const comfyuiDefaultWorkflows = [
         enabled: false,
     },
     {
+        name: 'Ming_Image_0.2_Layer.json',
+        type: 'I2I_Layer',
+        previousType: 'I2I',
+        workflow: ComfyUI_I2I_Ming_Image_0_2_Layer,
+        enabled: true,
+    },
+    {
         name: 'ImageEdit_MultiAngle.json',
         type: 'I2I_Angle',
         workflow: ComfyUI_I2I_ImageEdit_MultiAngle,

@@ -541,6 +541,7 @@ const promptHistoryManager = {
             'i2iloopPositivePrompts',
             'i2iloopNegativePrompts',
             'i2ianglePrompts',
+            'i2ilayerPrompt',
             't2aTags',
             't2aLyrics',
         ];
