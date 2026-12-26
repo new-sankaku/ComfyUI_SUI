@@ -462,21 +462,46 @@
                             </div>
                         </div>
                     </div>
+                    <div class="form-group" style="flex-shrink: 0">
+                        <label data-i18n="config.layerSize">分解する解像度</label>
+                        <select id="i2ilayerMegapixels">
+                            <option value="0.25" data-i18n="config.layerSize512">512（速い）</option>
+                            <option value="1" data-i18n="config.layerSize1024">1024（細かい・時間がかかる）</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="flex-shrink: 0">
+                        <label data-i18n="config.layerTemplate">テンプレート</label>
+                        <select id="i2ilayerTemplate">
+                            <option value="illustration" data-i18n="config.layerTemplateIllustration">
+                                イラスト（主役・手前の物・背景）
+                            </option>
+                            <option value="subject" data-i18n="config.layerTemplateSubject">主役と背景の2枚</option>
+                            <option value="parts" data-i18n="config.layerTemplateParts">
+                                キャラのパーツ分け（髪・顔・服・体）
+                            </option>
+                            <option value="manga" data-i18n="config.layerTemplateManga">
+                                漫画（文字類・コマ・紙）
+                            </option>
+                            <option value="mangaSfx" data-i18n="config.layerTemplateMangaSfx">
+                                漫画（吹き出しと擬音を別々に）
+                            </option>
+                            <option value="poster" data-i18n="config.layerTemplatePoster">
+                                ポスター・デザイン（文字・絵・背景）
+                            </option>
+                            <option value="custom" data-i18n="config.layerTemplateCustom">自分で書く</option>
+                        </select>
+                    </div>
                     <div class="form-group loop-textarea-group">
                         <div class="loop-textarea-label">
                             <span data-i18n="config.layerPrompt">レイヤーの指定（英語）</span>
                         </div>
                         <textarea id="i2ilayerPrompt">
-Decompose this image into 4 layers with the following specifications:
-
-Number of layers: 4
-Layer 1: All text and speech balloons.
-Layer 2: The main character.
-Layer 3: The other objects in front of the background.
-Layer 4: The background.</textarea
+Layer 1: The main character or main subject, complete, including everything it wears or holds.
+Layer 2: Foreground objects and effects around the main subject.
+Layer 3: The complete background scenery without the main subject.</textarea
                         >
                         <span style="font-size: 11px; color: #888" data-i18n="config.layerPromptHint"
-                            >手前のレイヤーから順に書きます。枚数は「Number of layers」の数字で決まります。</span
+                            >手前のレイヤーから順に書きます。レイヤーの枚数は「Layer」の行数で決まります。</span
                         >
                     </div>
                     <button
@@ -1239,6 +1264,7 @@ pop, female vocals, emotional, piano, strings</textarea
         <script src="js/connection/connection.js"></script>
         <script src="js/prompt/metadata-marker.js"></script>
         <script src="js/image/image-display.js"></script>
+        <script src="js/generator/layer-template.js"></script>
         <script src="js/generator/generator.js"></script>
         <script src="js/ui/ui-controller.js"></script>
         <script src="js/ui/workflow-selector.js"></script>

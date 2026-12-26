@@ -293,22 +293,31 @@ Ming-Image-0.2-Design-Layer（inclusionAI、6B）は、1枚の絵を複数の透
 | `models/text_encoders/` | `ming_image_0.2_ling_mini_2.0_layer_w4a8.safetensors`（約13GB） |
 | `models/vae/` | `ming_image_vae_bf16.safetensors`（約0.3GB） |
 
-**プロンプトの書き方**（手前のレイヤーから順に、英語で書く）:
+**テンプレート**（「テンプレート」欄で切り替え。書き換えると「自分で書く」に変わり、その文も残ります）:
+
+| テンプレート | 分かれるレイヤー |
+|-------------|----------------|
+| イラスト | 主役 / 手前の物・効果 / 背景 |
+| 主役と背景の2枚 | 主役 / 背景 |
+| キャラのパーツ分け | 前髪 / 顔 / 服 / 体 / 後ろ髪 / 背景 |
+| 漫画（文字類・コマ・紙） | 吹き出し・文字・擬音 / コマ / 紙 |
+| 漫画（吹き出しと擬音を別々に） | 吹き出し / 擬音 / コマ / 紙 |
+| ポスター・デザイン | 文字 / 絵・飾り / 背景 |
+
+**自分で書く場合**（手前のレイヤーから順に、英語で書く）:
 
 ```
-Decompose this image into 3 layers with the following specifications:
-
-Number of layers: 3
 Layer 1: The long sword with a glowing red blade.
 Layer 2: The female knight with long white hair and black armor.
 Layer 3: The background with a gothic castle and a full moon.
 ```
 
 **注意点:**
-- レイヤー数は `Number of layers: N` から読み取ります。書かれていない場合は4枚になります
+- レイヤー数は `Layer` の行数で決まります。枚数を含む先頭の文（`Number of layers: N` など）は生成時に自動で付きます
+- 「漫画（吹き出しと擬音を別々に）」は、小さい吹き出しが多いページでは吹き出しが擬音側に混ざることがあります
 - 1回の実行で「レイヤー数＋1」枚を保存します。画面にはすべて表示され、番号の末尾が `-0` のものが全体の絵、`-1` 以降がレイヤー1からの順です
-- 画面の幅・高さは効きません。入力画像の縦横比のまま、公式の512設定（約0.25メガピクセル）で処理します
-- 1024で処理するには `megapixels` を `1.0` にします。VRAM 12GBでは7レイヤーは動きましたが、9レイヤーはエラーになりました
+- 画面の幅・高さは効きません。入力画像の縦横比のまま、「分解する解像度」の512（約0.25メガピクセル）か1024（約1メガピクセル）で処理します
+- 1024は、VRAM 12GBでは7レイヤーまで動きました。9レイヤーはエラーになりました
 - ネガティブプロンプトは効きません
 
 ### Kandinsky ImageSR 2.0 アップスケールワークフロー

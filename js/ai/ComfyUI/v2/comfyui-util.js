@@ -61,6 +61,12 @@ function comfyuiReplacePlaceholders(workflow, requestData, Type = 'T2I') {
         });
     }
 
+    if (Type === 'I2I_Layer' && requestData['layerMegapixels']) {
+        builder.updateNodesByType('ImageScaleToTotalPixels', {
+            megapixels: requestData['layerMegapixels'],
+        });
+    }
+
     builder.updateValueByTargetValue('%prompt%', requestData['prompt']);
     builder.updateValueByTargetValue('%negative%', requestData['negative_prompt']);
     if (requestData['anglePrompt']) {

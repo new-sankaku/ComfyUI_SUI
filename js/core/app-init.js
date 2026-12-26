@@ -60,6 +60,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Record application launch for dashboard
     await PerformanceStorage.recordLaunch();
     await loadFormSettings();
+    // 自動保存より先に登録し、テンプレート反映後の内容が保存されるようにする
+    $('i2ilayerTemplate').addEventListener('change', onLayerTemplateChange);
+    $('i2ilayerPrompt').addEventListener('input', onLayerPromptInput);
     setupAutoSave();
     // ComfyUI未接続でも前回取得したObjectInfoからモデル一覧を復元する
     await loadUpscalerModelOptionsFromCache();

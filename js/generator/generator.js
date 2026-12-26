@@ -502,7 +502,8 @@ const I2I_MODES = {
         workflowType: 'I2I_Layer',
         buttonKey: 'i2ILayer',
         getFileNames: () => i2ilayerUploadedFileNames,
-        getPrompt: () => processPromptWithWildcard($('i2ilayerPrompt').value.trim()),
+        getPrompt: async () => buildLayerPrompt(await processPromptWithWildcard($('i2ilayerPrompt').value.trim())),
+        getExtraRequestData: () => ({ layerMegapixels: parseFloat($('i2ilayerMegapixels').value) }),
         execute: (workflow) => executeWorkflowAllImages(workflow),
         display: (result, index, prompt) => {
             const historyConfig = [{ fieldId: 'i2ilayerPrompt', text: $('i2ilayerPrompt').value.trim() }];
@@ -571,6 +572,7 @@ async function generateImageI2IExec(countPerImage, mode = I2I_MODES.normal) {
                     width: width,
                     height: height,
                     uploadFileName: uploadFileName,
+                    ...mode.getExtraRequestData?.(),
                 };
                 const workflow = comfyuiReplacePlaceholders(baseWorkflow, requestData, mode.workflowType);
                 generatorLogger.debug(
@@ -603,7 +605,7 @@ async function generateImageI2IExec(countPerImage, mode = I2I_MODES.normal) {
     }
 }
 async function generateImageI2ILayer() {
-    if (!$('i2ilayerPrompt').value.trim()) {
+    if (!buildLayerPrompt($('i2ilayerPrompt').value)) {
         createToastError(I18nManager.t('toast.inputError'), I18nManager.t('toast.enterLayerPrompt'));
         return;
     }
